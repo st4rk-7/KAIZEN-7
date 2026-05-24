@@ -1,4 +1,4 @@
-<![CDATA[<div align="center">
+<div align="center">
 
 # ⚖️ KAIZEN-07
 
@@ -512,4 +512,4 @@ Copyright (c) 2025 Shewon S S
 **⚖️ Kaizen-07** — *Continuous improvement, one degree at a time.*
 
 </div>
-]]>
+
