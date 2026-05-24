@@ -1,16 +1,19 @@
 #ifndef MOTOR_CONTROLLER_H
 #define MOTOR_CONTROLLER_H
 
-#include "Config.h" // Includes our pin definitions
+#include "config.h"
 
 class MotorController {
 public:
     MotorController();
-    void begin();
-    void setSpeed(int speed);
 
-private:
-    // No member variables needed for this simple version
+    // Configure all motor pins as outputs and stop both motors.
+    void begin();
+
+    // Drive both motors with independent speeds.
+    // Positive = forward, negative = reverse.
+    // Speed is constrained to [MIN_ABSOLUTE_SPEED, 255].
+    void rotateMotor(int speed1, int speed2);
 };
 
 #endif // MOTOR_CONTROLLER_H

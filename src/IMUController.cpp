@@ -1,43 +1,82 @@
 #include "IMUController.h"
 
-IMUController::IMUController() : currentAngle(0.0), previousTimeMicros(0) {
-    // Constructor body is empty, initialization is done in the initializer list.
+// Static member initialization
+volatile bool IMUController::mpuInterrupt = false;
+
+void IMUController::dmpDataReady() {
+    mpuInterrupt = true;
+}
+
+IMUController::IMUController()
+    : dmpReady(false), devStatus(0), packetSize(0),
+      pitchAngle(0.0), yawRate(0.0) {
 }
 
 bool IMUController::begin() {
-    if (!mpu.begin()) {
-        return false; // Failed to initialize
+    // Join I2C bus
+    #if I2CDEV_IMPLEMENTATION == I2CDEV_ARDUINO_WIRE
+        Wire.begin();
+        Wire.setClock(400000); // 400kHz I2C clock
+    #elif I2CDEV_IMPLEMENTATION == I2CDEV_BUILTIN_FASTWIRE
+        Fastwire::setup(400, true);
+    #endif
+
+    mpu.initialize();
+    pinMode(INTERRUPT_PIN, INPUT);
+
+    // Initialize DMP
+    devStatus = mpu.dmpInitialize();
+
+    // Load calibration offsets (from Calibration_self_balance.ino)
+    mpu.setXAccelOffset(MPU_X_ACCEL_OFFSET);
+    mpu.setYAccelOffset(MPU_Y_ACCEL_OFFSET);
+    mpu.setZAccelOffset(MPU_Z_ACCEL_OFFSET);
+    mpu.setXGyroOffset(MPU_X_GYRO_OFFSET);
+    mpu.setYGyroOffset(MPU_Y_GYRO_OFFSET);
+    mpu.setZGyroOffset(MPU_Z_GYRO_OFFSET);
+
+    if (devStatus == 0) {
+        // DMP initialized successfully — enable it
+        mpu.setDMPEnabled(true);
+
+        // Read initial interrupt status
+        mpu.getIntStatus();
+
+        dmpReady = true;
+
+        // Store expected packet size for FIFO reads
+        packetSize = mpu.dmpGetFIFOPacketSize();
+        return true;
     }
-    // Initialize the angle once to prevent a jump at the start.
-    initializeAngle();
-    previousTimeMicros = micros();
-    return true; // Success
+
+    // DMP initialization failed
+    return false;
 }
 
-void IMUController::initializeAngle() {
-    sensors_event_t a_init, g_init, temp_init;
-    mpu.getEvent(&a_init, &g_init, &temp_init);
-    currentAngle = atan2(a_init.acceleration.x, a_init.acceleration.z) * RAD_TO_DEG;
+bool IMUController::update() {
+    if (!dmpReady) return false;
+
+    // Read the latest FIFO packet from DMP
+    if (mpu.dmpGetCurrentFIFOPacket(fifoBuffer)) {
+        mpu.dmpGetQuaternion(&q, fifoBuffer);
+        mpu.dmpGetGravity(&gravity, &q);
+        mpu.dmpGetYawPitchRoll(ypr, &q, &gravity);
+        mpu.dmpGetGyro(&gy, fifoBuffer);
+
+        // Extract the values we need for control
+        yawRate    = gy.z;                     // rotation rate (degrees/sec)
+        pitchAngle = ypr[1] * 180.0 / M_PI;   // pitch angle in degrees
+
+        return true;
+    }
+
+    return false;
 }
 
-void IMUController::update() {
-    unsigned long currentTimeMicros = micros();
-    double dt = (currentTimeMicros - previousTimeMicros) / 1000000.0;
-    previousTimeMicros = currentTimeMicros;
-
-    sensors_event_t a, g, temp;
-    mpu.getEvent(&a, &g, &temp);
-
-    // Calculate the angle from the accelerometer.
-    double accel_angle = atan2(a.acceleration.x, a.acceleration.z) * RAD_TO_DEG;
-
-    // Get the rate of rotation from the gyroscope.
-    double gyro_rate = g.gyro.y;
-
-    // Apply the Complementary Filter.
-    currentAngle = 0.98 * (currentAngle + gyro_rate * dt) + 0.02 * accel_angle;
+float IMUController::getPitchAngle() const {
+    return pitchAngle;
 }
 
-float IMUController::getAngle() const {
-    return currentAngle;
+float IMUController::getYawRate() const {
+    return yawRate;
 }

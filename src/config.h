@@ -2,32 +2,51 @@
 #define CONFIG_H
 
 // --- HARDWARE PIN DEFINITIONS ---
-// Motor Driver Pins
-const int ENA_PIN = 9;  // Left Motor Speed (PWM)
-const int IN1_PIN = 8;  // Left Motor Direction
-const int IN2_PIN = 7;
-const int IN3_PIN = 6;  // Right Motor Direction
-const int IN4_PIN = 5;
-const int ENB_PIN = 3;  // Right Motor Speed (PWM)
+// Motor 1 (Left)
+const int ENABLE_MOTOR1 = 9;   // PWM speed control
+const int MOTOR1_PIN1   = 5;   // Direction pin A
+const int MOTOR1_PIN2   = 6;   // Direction pin B
+
+// Motor 2 (Right)
+const int MOTOR2_PIN1   = 7;   // Direction pin A
+const int MOTOR2_PIN2   = 8;   // Direction pin B
+const int ENABLE_MOTOR2 = 10;  // PWM speed control
+
+// MPU6050 Interrupt
+const int INTERRUPT_PIN = 2;   // DMP data-ready interrupt (pin 2 on Arduino Uno)
 
 
 // --- PID CONTROL CONSTANTS ---
-// These are your primary tuning variables.
-// Start with these, and tune them methodically.
-const double KP = 25.0;
-const double KI = 0.1;
-const double KD = 90.0;
+// PID output limits
+const int PID_MIN_LIMIT = -255;
+const int PID_MAX_LIMIT = 255;
+const int PID_SAMPLE_TIME_IN_MILLI = 10;  // 10ms sample period (100Hz)
+
+// Pitch PID gains (balance control)
+const double PID_PITCH_KP = 9.5;
+const double PID_PITCH_KI = 85;
+const double PID_PITCH_KD = 1;
+
+// Yaw PID gains (straight-line control)
+const double PID_YAW_KP = 0.5;
+const double PID_YAW_KI = 0.5;
+const double PID_YAW_KD = 0;
 
 
-// --- SYSTEM CALIBRATION & BEHAVIOR ---
-// This is your unique "zero angle" from the calibration sketch.
-// REPLACE THIS with the value you measured.
-const double ANGLE_SETPOINT_OFFSET = -85.7312; 
+// --- SYSTEM CALIBRATION ---
+// Pitch angle offset to keep robot vertical. Adjust if robot drifts in one direction.
+const double SETPOINT_PITCH_ANGLE_OFFSET = -1.9;
 
-// A "dead zone" to prevent the integral term from accumulating error when balanced.
-const double INTEGRAL_DEADZONE_DEGREES = 1.0; 
+// Minimum absolute motor speed (set to 0 for no minimum)
+const int MIN_ABSOLUTE_SPEED = 0;
 
-// A safety limit to prevent the integral from growing infinitely.
-const double INTEGRAL_MAX_WINDUP = 100.0;
+// MPU6050 calibration offsets (from Calibration_self_balance.ino)
+// Run the calibration sketch to get your own values.
+const int MPU_X_ACCEL_OFFSET = -6526;
+const int MPU_Y_ACCEL_OFFSET = 5058;
+const int MPU_Z_ACCEL_OFFSET = 9574;
+const int MPU_X_GYRO_OFFSET  = 13;
+const int MPU_Y_GYRO_OFFSET  = 39;
+const int MPU_Z_GYRO_OFFSET  = -2;
 
 #endif // CONFIG_H
