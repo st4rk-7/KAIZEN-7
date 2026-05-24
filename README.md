@@ -201,8 +201,7 @@ All GNDs ─────────────────────▶ Comm
 | **A4 (SDA)** | MPU6050 SDA | I2C data |
 | **A5 (SCL)** | MPU6050 SCL | I2C clock |
 
-<!-- Add your wiring schematic/diagram to media/wiring_schematic.png -->
-> 📸 **`media/wiring_schematic.png`** — *Full wiring schematic diagram*
+![Full Wiring Schematic Diagram](media/wiring_schematic.png)
 
 
 ---
@@ -448,12 +447,12 @@ Despite achieving a functional, deterministic software pipeline, the robot's phy
 
 <!-- Add your media files to the media/ folder and update the paths below -->
 
-### Build & Schematics
+### Build & Fabrication
 
-| | |
-|---|---|
-| ![Full wiring schematic diagram](media/wiring_schematic.png) | ![3D-printed chassis on Ender 3](media/chassis_3dprint.gif) |
-| *Full wiring schematic diagram* | *3D-printed chassis on Ender 3* |
+| |
+|---|
+| ![3D-printed chassis on Ender 3](media/chassis_3dprint.gif) |
+| *3D-printed chassis on Ender 3* |
 
 ### In Action
 
