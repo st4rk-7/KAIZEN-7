@@ -452,19 +452,23 @@ Despite achieving a functional, deterministic software pipeline, the robot's phy
 
 | | |
 |---|---|
-| 📸 **`media/wiring_schematic.png`** — *Full wiring schematic diagram* | 📸 **`media/chassis_3dprint.gif`** — *3D-printed chassis on Ender 3* |
+| ![Full wiring schematic diagram](media/wiring_schematic.png) | ![3D-printed chassis on Ender 3](media/chassis_3dprint.gif) |
+| *Full wiring schematic diagram* | *3D-printed chassis on Ender 3* |
 
 ### In Action
 
 | | |
 |---|---|
-| 🎬 **`media/balancing_demo.gif`** — *Robot balancing autonomously* | 🎬 **`media/pid_tuning.gif`** — *PID tuning process* |
+| ![Robot balancing autonomously](media/balancing_demo.gif) | ![PID tuning process](media/pid_tuning.gif) |
+| *Robot balancing autonomously* | *PID tuning process* |
 
 ### Debug Output
 
 | |
 |---|
-| 📸 **`media/serial_output.png`** — *Serial monitor output during balancing* |
+| ![Serial monitor output during balancing](media/serial_output.png) |
+| *Serial monitor output during balancing* |
+
 
 ---
 
